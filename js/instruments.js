@@ -3,7 +3,7 @@ import { FX_DEFS } from './fx.js';
 import { reverseBuffer } from './fx.js';
 import { SlicerInst, SLICER_DEF } from './slicer.js';
 
-export const SAMPLER_DEF = { trim: 0, root: 60, keytrack: 1, oneshot: 1, reverse: 0, start: 0, semi: 0, fine: 0, attack: 0.001, decay: 0, sustain: 1, release: 0.04, cutoff: 20000, res: 0.7, gain: 1, choke: 0 };
+export const SAMPLER_DEF = { trim: 0, root: 60, keytrack: 1, oneshot: 1, reverse: 0, start: 0, semi: 0, fine: 0, attack: 0.001, hold: 0, decay: 0, sustain: 1, release: 0.04, cutoff: 20000, res: 0.7, gain: 1, choke: 0 };
 
 export const WC_DEF = {
   A_on: 1, A_tab: 0, A_pos: 0.66, A_uni: 1, A_det: 0.25, A_wid: 0.8, A_oct: 0, A_semi: 0, A_fine: 0, A_pan: 0, A_lvl: 0.75,
@@ -199,7 +199,10 @@ class Sampler {
     const gn = c.createGain(); node.connect(gn); gn.connect(this.output);
     const pk = Math.max(0.0001, vel * p.gain), a = Math.max(0.001, p.attack);
     gn.gain.setValueAtTime(0, time); gn.gain.linearRampToValueAtTime(pk, time + a);
-    if (p.sustain < 1 && p.decay > 0) gn.gain.setTargetAtTime(pk * p.sustain, time + a, p.decay / 4);
+    // AHDSR: after the attack, Hold keeps full volume before the decay starts (max hold = no decay for the whole note)
+    const hold = Math.max(0, p.hold || 0), dStart = time + a + hold;
+    if (hold > 0) gn.gain.setValueAtTime(pk, dStart);
+    if (p.sustain < 1) { if (p.decay > 0) gn.gain.setTargetAtTime(pk * p.sustain, dStart, p.decay / 4); else if (hold > 0) gn.gain.setTargetAtTime(pk * p.sustain, dStart, 0.004); }
     const [lead, tend] = trimInfo(b, p.trim), off = Math.min(b.duration - 0.001, Math.max(lead, p.start * b.duration));
     src.start(time, off);
     const v = { src, g: gn, ended: false, key, t0: time };
