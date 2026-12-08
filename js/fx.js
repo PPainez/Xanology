@@ -318,7 +318,7 @@ class Tape extends FX {
 /* ---- EQ-7: seven-band parametric EQ with live spectrum ---- */
 export const EQ7_TYPES = [['Low cut', 0], ['Low shelf', 1], ['Peak', 2], ['Band pass', 3], ['Notch', 4], ['High shelf', 5], ['High cut', 6]];
 const EQ7_BQ = ['highpass', 'lowshelf', 'peaking', 'bandpass', 'notch', 'highshelf', 'lowpass'];
-export const EQ7_COLORS = ['#c58cff', '#ff7ad1', '#ff9a5c', '#f2d23a', '#7dffa1', '#4fd6ff', '#7c9bff'];
+export const EQ7_COLORS = ['#c58cff', '#ff7ad1', '#ff9a5c', '#f2d23a', '#c3adff', '#4fd6ff', '#7c9bff'];
 const EQ7_DEF = [[0, 30, 0, 0.7, 0], [1, 90, 0, 0.7, 1], [2, 250, 0, 1, 1], [2, 800, 0, 1, 1], [2, 2500, 0, 1, 1], [5, 7000, 0, 0.7, 1], [6, 18000, 0, 0.7, 0]];
 class EQ7 extends FX {
   constructor(c, env, p) {
@@ -539,7 +539,7 @@ class MultiTap extends FX {
   }
 }
 
-const GEQ = [31, 62, 125, 250, 500, 1000, 2000, 4000, 8000, 16000];
+export const GEQ = [31, 62, 125, 250, 500, 1000, 2000, 4000, 8000, 16000];
 class GraphicEQ extends FX {
   constructor(c, env, p) {
     super(c, env); let prev = this.input;
@@ -598,7 +598,7 @@ class SubEnhancer extends FX {
   }
 }
 
-const PUMP_RATES = [['1/8', 0.5], ['1/4', 1], ['1/2', 2], ['1 bar', 4]];
+export const PUMP_RATES = [['1/8', 0.5], ['1/4', 1], ['1/2', 2], ['1 bar', 4]];
 class Pump extends FX {
   constructor(c, env, p) { super(c, env); this.amp = this.n(c.createGain()); this.lg = this.n(c.createGain()); this.lg.connect(this.amp.gain); this.input.connect(this.amp).connect(this.output); this.init(DEFS.pump.params, p); this.build(); }
   build() {
@@ -613,7 +613,7 @@ class Pump extends FX {
   apply() { if (this.ready) { clearTimeout(this._t); this._t = setTimeout(() => this.build(), this.env.offline ? 0 : 60); } }
 }
 
-const GATES = {
+export const GATES = {
   'Quarter chop': '1111000011110000', 'Eighths': '1100110011001100', 'Sixteenths': '1010101010101010', 'Trance 1': '1011011010110110',
   'Trance 2': '1101101101011010', 'Offbeat': '0011001100110011', 'Stutter end': '1111111110101011', 'Half bar': '1111111100000000', 'Dotted': '1101101101101100'
 };

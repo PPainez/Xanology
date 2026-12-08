@@ -116,7 +116,9 @@ export function knob(o) {
   const el = h('div', { class: 'knob' + (o.cls ? ' ' + o.cls : '') });
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   svg.setAttribute('viewBox', '0 0 40 40'); svg.style.width = svg.style.height = S + 'px';
-  svg.innerHTML = '<circle cx="20" cy="20" r="15" class="kbg"/><path class="karc"/><line x1="20" y1="20" x2="20" y2="7" class="kptr"/>';
+  if (!document.getElementById('xKdefs')) document.body.append(Object.assign(document.createElementNS('http://www.w3.org/2000/svg', 'svg'), { id: 'xKdefs', innerHTML: '<defs><radialGradient id="xKcap" cx="38%" cy="30%" r="80%"><stop offset="0" stop-color="#5a4f6b"/><stop offset=".55" stop-color="#2c2536"/><stop offset="1" stop-color="#17131d"/></radialGradient></defs>' }));
+  // hardware-style knob: recessed track ring, value arc, shaded cap with a pointer line
+  svg.innerHTML = '<path class="ktrack" d="M8.69 31.31 A16 16 0 1 1 31.31 31.31"/><path class="karc"/><circle cx="20" cy="20" r="11.5" class="kcap"/><line x1="20" y1="16" x2="20" y2="9.5" class="kptr"/>';
   el.append(svg);
   if (o.label) el.append(h('div', { class: 'kl' }, o.label));
   const arc = svg.querySelector('.karc'), ptr = svg.querySelector('.kptr');
@@ -124,10 +126,10 @@ export function knob(o) {
   const name = o.label || o.hl || '';
   function draw() {
     const n = clamp(m.n(v), 0, 1); const a1 = -135 + 270 * n; const a0 = bip ? 0 : -135;
-    const P = a => { const r = (a - 90) * Math.PI / 180; return [20 + 15 * Math.cos(r), 20 + 15 * Math.sin(r)]; };
+    const P = a => { const r = (a - 90) * Math.PI / 180; return [20 + 16 * Math.cos(r), 20 + 16 * Math.sin(r)]; };
     const lo = Math.min(a0, a1), hi = Math.max(a0, a1);
     const [x0, y0] = P(lo), [x1, y1] = P(hi);
-    arc.setAttribute('d', hi - lo < 0.5 ? '' : `M${x0.toFixed(2)} ${y0.toFixed(2)} A15 15 0 ${hi - lo > 180 ? 1 : 0} 1 ${x1.toFixed(2)} ${y1.toFixed(2)}`);
+    arc.setAttribute('d', hi - lo < 0.5 ? '' : `M${x0.toFixed(2)} ${y0.toFixed(2)} A16 16 0 ${hi - lo > 180 ? 1 : 0} 1 ${x1.toFixed(2)} ${y1.toFixed(2)}`);
     ptr.setAttribute('transform', `rotate(${a1} 20 20)`);
   }
   const txt = () => (name ? name + ': ' : '') + fmtParam(o, v);

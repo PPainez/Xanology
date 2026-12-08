@@ -119,7 +119,7 @@ export function initRack(app) {
     cv.style.width = Math.max(320, pat.steps * 22) + 'px';
     cv.onclick = () => app.openPiano(ch.id);
     minis.push(() => {
-      const { c, w, h: H } = fitCanvas(cv); c.fillStyle = '#20262d'; c.fillRect(0, 0, w, H);
+      const { c, w, h: H } = fitCanvas(cv); c.fillStyle = '#27212f'; c.fillRect(0, 0, w, H);
       const notes = pat.notes[ch.id] || []; if (!notes.length) return;
       const L = patLen(pat); let lo = 127, hi = 0; for (const n of notes) { lo = Math.min(lo, n.k); hi = Math.max(hi, n.k); }
       const rng = Math.max(6, hi - lo + 1), rh = (H - 4) / rng;

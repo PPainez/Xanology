@@ -10,7 +10,7 @@ export const homeGet = id => tx('readonly', s => s.get(id));
 export const homePut = rec => { navigator.storage?.persist?.().catch(() => {}); return tx('readwrite', s => s.put(rec)); };
 export const homeDel = id => tx('readwrite', s => s.delete(id));
 
-export const PROJECT_COLORS = ['#ff9a3c', '#ff5a6e', '#c86bff', '#6b8cff', '#3fc1c9', '#3ad17a', '#d9e23a', '#f2a541', '#e86fb4', '#8a96a3'];
+export const PROJECT_COLORS = ['#ffb547', '#ff5a6e', '#c86bff', '#6b8cff', '#3fc1c9', '#3ad17a', '#d9e23a', '#f2a541', '#e86fb4', '#948aa3'];
 const FKEY = 'bf_folders';
 export const folders = () => { try { return JSON.parse(localStorage.getItem(FKEY)) || []; } catch { return []; } };
 const setFolders = f => localStorage.setItem(FKEY, JSON.stringify([...new Set(f)].filter(Boolean).sort((a, b) => a.localeCompare(b))));
@@ -19,7 +19,7 @@ const setFolders = f => localStorage.setItem(FKEY, JSON.stringify([...new Set(f)
 export function summarize(p) {
   const colorOf = id => p.channels.find(c => c.id === id)?.color;
   const pats = new Map(p.patterns.map(pt => [pt.id, pt]));
-  const clips = p.playlist.clips.slice(0, 300).map(c => [c.track, c.start, c.len, c.kind === 'pattern' ? (pats.get(c.ref)?.color || '#6b8cff') : c.kind === 'auto' ? '#ffb766' : (colorOf(c.ref) || '#7dffa1')]);
+  const clips = p.playlist.clips.slice(0, 300).map(c => [c.track, c.start, c.len, c.kind === 'pattern' ? (pats.get(c.ref)?.color || '#6b8cff') : c.kind === 'auto' ? '#ffb766' : (colorOf(c.ref) || '#c3adff')]);
   const pat = pats.get(p.cur) || p.patterns[0], notes = [];
   if (pat) for (const id in pat.notes) for (const n of pat.notes[id]) if (notes.length < 300) notes.push([n.t, n.d, n.k, colorOf(id) || '#8fb7ff']);
   return { bpm: p.bpm, patterns: p.patterns.length, channels: p.channels.length, clips, notes };
@@ -55,7 +55,7 @@ export function projectDialog(title, init = {}) {
 function drawCard(cv, rec) {
   const r = cv.getBoundingClientRect(), d = devicePixelRatio || 1; cv.width = r.width * d; cv.height = r.height * d;
   const c = cv.getContext('2d'); c.scale(d, d); const w = r.width, H = r.height, s = rec.summary || {};
-  const g = c.createLinearGradient(0, 0, w, H); g.addColorStop(0, rec.color + '55'); g.addColorStop(1, '#14181c'); c.fillStyle = g; c.fillRect(0, 0, w, H);
+  const g = c.createLinearGradient(0, 0, w, H); g.addColorStop(0, rec.color + '55'); g.addColorStop(1, '#18151d'); c.fillStyle = g; c.fillRect(0, 0, w, H);
   const tracksUsed = new Set((s.clips || []).map(q => q[0])).size;
   if (s.clips?.length && (tracksUsed >= 3 || !s.notes?.length)) {
     const end = Math.max(...s.clips.map(q => q[1] + q[2])), tracks = Math.max(4, ...s.clips.map(q => q[0] + 1)), th = Math.min(10, (H - 12) / tracks);
@@ -63,7 +63,7 @@ function drawCard(cv, rec) {
   } else if (s.notes?.length) {
     const end = Math.max(384, ...s.notes.map(n => n[0] + n[1])), lo = Math.min(...s.notes.map(n => n[2])), hi = Math.max(...s.notes.map(n => n[2])), span = Math.max(8, hi - lo + 1), rh = (H - 12) / span;
     for (const [t, dd, k, col] of s.notes) { c.fillStyle = col; c.globalAlpha = 0.9; c.fillRect(6 + t / end * (w - 12), 6 + (hi - k) * rh, Math.max(2, dd / end * (w - 12) - 1), Math.max(2, rh - 1)); }
-  } else { c.globalAlpha = 0.5; c.fillStyle = '#9aa4b1'; c.font = '12px system-ui'; c.fillText('Empty project', 10, H - 12); }
+  } else { c.globalAlpha = 0.5; c.fillStyle = '#a49bb0'; c.font = '12px Manrope, system-ui'; c.fillText('Empty project', 10, H - 12); }
   c.globalAlpha = 1;
 }
 
@@ -129,7 +129,8 @@ export async function renderHome(root, { actions, lastName, status }) {
   }
   const big = (icon, label, sub, fn, cls = '') => { const b = h('button', { class: 'hm-act ' + cls }, h('span', { class: 'hm-ai' }, icon), h('span', {}, h('b', {}, label), h('small', {}, sub))); b.onclick = fn; return b; };
   root.replaceChildren(h('div', { class: 'hm' },
-    h('div', { class: 'hm-top' }, h('div', { class: 'logo big' }, 'Xan', h('b', {}, 'ology')), status),
+    h('div', { class: 'hm-top' }, h('div', { class: 'logo big' }, 'Xan', h('b', {}, 'ology')), status,
+      h('a', { class: 'hm-pro', href: 'download.html', target: '_blank', rel: 'noopener' }, h('span', { class: 'hm-proi' }, 'P'), h('span', {}, h('b', {}, 'Upgrade to Xanology Pro'), h('small', {}, 'Free Windows app, coming soon')))),
     h('div', { class: 'hm-acts' },
       lastName != null ? big('▶', 'Continue', lastName || 'Your last session', actions.continueLast, 'pri') : '',
       big('＋', 'New project', 'Empty channel rack', () => actions.newProject(false)),

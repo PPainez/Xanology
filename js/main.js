@@ -378,6 +378,7 @@ function buildTop() {
     const r = fileBtn.getBoundingClientRect();
     popup(r.left, r.bottom + 2, [
       { label: '⌂ Home (your projects)', fn: goHome },
+      { label: 'Upgrade to Xanology Pro (Windows)…', fn: () => window.open('download.html', '_blank', 'noopener') },
       { label: 'Save to Home', key: 'Ctrl+S', fn: () => saveToHome() },
       { label: 'Save a copy to Home…', fn: () => saveToHome(true) },
       { label: 'Name, folder & color…', fn: editHomeInfo },
@@ -618,7 +619,7 @@ async function boot(start = { kind: 'continue' }) {
     if (!meters) return;
     const pk = app.engine.graph.masterPeak().map(v => Math.round(Math.max(0, Math.min(1, (20 * Math.log10(v + 1e-6) + 48) / 50)) * 66)), key = pk.join();
     if (key === lastM) return; lastM = key; // only repaint when the level actually moved
-    mc.fillStyle = '#0f1215'; mc.fillRect(0, 0, 70, 26);
+    mc.fillStyle = '#121016'; mc.fillRect(0, 0, 70, 26);
     pk.forEach((w, i) => { const n = w / 66; mc.fillStyle = n > 0.94 ? '#ff5a4a' : n > 0.8 ? '#e6d23a' : '#3ad17a'; mc.fillRect(2, 3 + i * 11, w, 9); });
   };
   for (const ev of ['pointerdown', 'pointermove', 'wheel', 'keydown', 'resize', 'dragover', 'drop']) addEventListener(ev, () => app.kick(), { passive: true, capture: true });

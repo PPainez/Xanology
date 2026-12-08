@@ -137,11 +137,11 @@ export function initMixer(app) {
     fxp.replaceChildren(
       h('div', { class: 'fx-head' }, h('b', null, label(i)), h('span', null, ' — ' + s.name)),
       h('div', { class: 'fx-tools' }, copyB, pasteB, presetB,
-        i > 0 ? h('button', { class: 'tbtn', title: 'Move insert left (Alt+←)', disabled: i <= 1, onclick: () => { selIdx = app.moveInsert(i, i - 1); } }, '◀') : null,
-        i > 0 ? h('button', { class: 'tbtn', title: 'Move insert right (Alt+→)', disabled: i >= app.p.mixer.length - 1, onclick: () => { selIdx = app.moveInsert(i, i + 1); } }, '▶') : null),
+        i > 0 ? h('button', { class: 'tbtn', title: 'Move insert left (Alt+←)', disabled: i <= 1, onclick: () => { selIdx = app.moveInsert(i, i - 1); } }, '◀') : '',
+        i > 0 ? h('button', { class: 'tbtn', title: 'Move insert right (Alt+→)', disabled: i >= app.p.mixer.length - 1, onclick: () => { selIdx = app.moveInsert(i, i + 1); } }, '▶') : ''),
       ...rows,
       h('div', { class: 'fx-tip' }, 'Drag ⋮⋮ to reorder, or onto another track to move it there (Ctrl = copy). Right-click a slot to copy/paste an effect.'),
-      i > 0 && sch ? h('button', { class: 'btn sm', onclick: () => { sch.mixer = i; if (/^Insert \d+$/.test(s.name)) s.name = sch.name; app.commit('chan'); } }, `Route “${sch.name}” here`) : null
+      i > 0 && sch ? h('button', { class: 'btn sm', onclick: () => { sch.mixer = i; if (/^Insert \d+$/.test(s.name)) s.name = sch.name; app.commit('chan'); } }, `Route “${sch.name}” here`) : ''
     );
   }
 
@@ -167,7 +167,7 @@ export function initMixer(app) {
       if (pk[0] < 1e-5 && pk[1] < 1e-5 && hd[0] < 1e-4 && hd[1] < 1e-4) { if (cv._blank) return; cv._blank = true; } else { cv._blank = false; lit = true; }
       const c = cv.getContext('2d'), H = cv.height;
       if (!grad) { grad = c.createLinearGradient(0, H, 0, 0); grad.addColorStop(0, '#3ad17a'); grad.addColorStop(0.75, '#e6d23a'); grad.addColorStop(0.92, '#ff5a4a'); }
-      c.fillStyle = '#101317'; c.fillRect(0, 0, 14, H); c.fillStyle = grad;
+      c.fillStyle = '#141118'; c.fillRect(0, 0, 14, H); c.fillStyle = grad;
       pk.forEach((v, k) => { hd[k] = Math.max(v, hd[k] * 0.93); const db = 20 * Math.log10(hd[k] + 1e-6), y = H - Math.max(0, Math.min(1, (db + 48) / 54)) * H; c.fillRect(1 + k * 6, y, 5, H - y); });
     });
     return lit;

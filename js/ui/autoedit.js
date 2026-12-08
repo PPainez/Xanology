@@ -45,15 +45,15 @@ export function initAutomation(app) {
       const a = A(); if (!a) { W.close(); return; }
       const { c, w: W2, h: H2 } = fitCanvas(cv), w = W2 - PAD * 2, hh = H2 - PAD * 2, L = len(), tg = autoTarget(app.p, a.target);
       c.fillStyle = '#17141f'; c.fillRect(0, 0, W2, H2);
-      for (let t = 0; t <= L; t += BEAT) { const x = PAD + t / L * w; c.fillStyle = t % BAR === 0 ? 'rgba(255,255,255,.18)' : 'rgba(255,255,255,.06)'; c.fillRect(x, PAD, 1, hh); if (t % BAR === 0) { c.fillStyle = '#8b96a3'; c.font = '10px system-ui'; c.fillText(String(t / BAR + 1), x + 3, PAD - 3); } }
+      for (let t = 0; t <= L; t += BEAT) { const x = PAD + t / L * w; c.fillStyle = t % BAR === 0 ? 'rgba(255,255,255,.18)' : 'rgba(255,255,255,.06)'; c.fillRect(x, PAD, 1, hh); if (t % BAR === 0) { c.fillStyle = '#958ba3'; c.font = '10px Manrope, system-ui'; c.fillText(String(t / BAR + 1), x + 3, PAD - 3); } }
       for (const v of [0.25, 0.5, 0.75]) { c.fillStyle = 'rgba(255,255,255,.07)'; c.fillRect(PAD, PAD + (1 - v) * hh, w, 1); }
       c.fillStyle = 'rgba(167,123,243,.18)'; c.beginPath(); c.moveTo(PAD, PAD + hh);
       for (let i = 0; i <= w; i += 2) { const v = autoValue(a.pts, i / w * L); c.lineTo(PAD + i, PAD + (1 - v) * hh); } c.lineTo(PAD + w, PAD + hh); c.fill();
       c.strokeStyle = '#c993ff'; c.lineWidth = 2; c.beginPath(); a.pts.forEach((pt, i) => { const [x, y] = px(pt.t, pt.v); i ? c.lineTo(x, y) : c.moveTo(x, y); }); c.stroke();
       for (const pt of a.pts) { const [x, y] = px(pt.t, pt.v); c.fillStyle = '#fff'; c.beginPath(); c.arc(x, y, 4.5, 0, 7); c.fill(); c.strokeStyle = '#a77bf3'; c.stroke(); }
       const pos = app.engine.pos(), clip = app.p.playlist.clips.find(cl => cl.kind === 'auto' && cl.ref === id && pos && app.p.mode === 'song' && pos.tick >= cl.start && pos.tick < cl.start + cl.len);
-      if (clip) { const x = PAD + (pos.tick - clip.start + (clip.off || 0)) / L * w; c.fillStyle = '#7dffa1'; c.fillRect(x, PAD, 2, hh); }
-      c.fillStyle = '#cfd6de'; c.font = '11px system-ui'; c.fillText(tg ? tg.name : '(target removed)', PAD + 4, PAD + 14);
+      if (clip) { const x = PAD + (pos.tick - clip.start + (clip.off || 0)) / L * w; c.fillStyle = '#c3adff'; c.fillRect(x, PAD, 2, hh); }
+      c.fillStyle = '#d6d2db'; c.font = '11px Manrope, system-ui'; c.fillText(tg ? tg.name : '(target removed)', PAD + 4, PAD + 14);
     }
     const hitPt = (x, y) => A().pts.findIndex(pt => { const [px2, py2] = px(pt.t, pt.v); return Math.hypot(px2 - x, py2 - y) < 8; });
     let drag = null;

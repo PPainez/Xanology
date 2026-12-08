@@ -68,13 +68,13 @@ export function initPiano(app) {
   function draw(pos) {
     const { c, w, h: H } = fitCanvas(cv); const GH = H - RH - VH, p = pat(), arr = notes(), C = ch();
     st.sy = clamp(st.sy, 0, Math.max(0, 128 * st.rh - GH));
-    c.fillStyle = '#1b1f24'; c.fillRect(0, 0, w, H);
+    c.fillStyle = '#201b26'; c.fillRect(0, 0, w, H);
     c.save(); c.beginPath(); c.rect(KW, RH, w - KW, GH); c.clip();
     const kTop = clamp(127 - Math.floor(st.sy / st.rh), 0, 127), kBot = clamp(127 - Math.floor((st.sy + GH) / st.rh), 0, 127);
     const scOn = !!SCALES[st.scale];
-    for (let k = kTop; k >= kBot; k--) { const y = gy(k); c.fillStyle = scOn ? (inScale(k) ? (((k - st.root) % 12 + 12) % 12 === 0 ? '#2f3a33' : '#2a3036') : '#1a1d22') : isBlack(k) ? '#1f242a' : '#272d34'; c.fillRect(KW, y, w - KW, st.rh); if (k % 12 === 0) { c.fillStyle = '#3d4550'; c.fillRect(KW, y + st.rh - 1, w - KW, 1); } }
+    for (let k = kTop; k >= kBot; k--) { const y = gy(k); c.fillStyle = scOn ? (inScale(k) ? (((k - st.root) % 12 + 12) % 12 === 0 ? '#352d40' : '#31293a') : '#1e1a25') : isBlack(k) ? '#25202c' : '#2e2737'; c.fillRect(KW, y, w - KW, st.rh); if (k % 12 === 0) { c.fillStyle = '#473d56'; c.fillRect(KW, y + st.rh - 1, w - KW, 1); } }
     const t0 = tickAt(KW), t1 = tickAt(w), gstep = st.ppt * STEP >= 7 ? STEP : st.ppt * BEAT >= 7 ? BEAT : BAR;
-    for (let t = Math.floor(t0 / gstep) * gstep; t <= t1; t += gstep) { c.fillStyle = t % BAR === 0 ? '#58626e' : t % BEAT === 0 ? '#3a424c' : '#2c333b'; c.fillRect(Math.round(gx(t)), RH, 1, GH); }
+    for (let t = Math.floor(t0 / gstep) * gstep; t <= t1; t += gstep) { c.fillStyle = t % BAR === 0 ? '#645578' : t % BEAT === 0 ? '#443a52' : '#342c3f'; c.fillRect(Math.round(gx(t)), RH, 1, GH); }
     const L = patLen(p), xe = gx(L); if (xe < w) { c.fillStyle = 'rgba(0,0,0,.28)'; c.fillRect(Math.max(KW, xe), RH, w, GH); }
     // ghost notes from other channels
     for (const id in p.notes) { if (id === st.ch) continue; const gc = app.chan(id); if (!gc) continue; c.fillStyle = 'rgba(255,255,255,.07)'; for (const n of p.notes[id]) { const x = gx(n.t); if (x > w || x + n.d * st.ppt < KW) continue; c.fillRect(x, gy(n.k) + 1, Math.max(2, n.d * st.ppt - 1), st.rh - 2); } }
@@ -86,31 +86,31 @@ export function initPiano(app) {
       c.strokeStyle = s ? '#fff' : 'rgba(0,0,0,.45)'; c.lineWidth = 1; c.stroke();
       if (n.sl) { c.fillStyle = 'rgba(0,0,0,.55)'; c.beginPath(); c.moveTo(x + 2, y + st.rh - 2); c.lineTo(x + Math.min(nw - 2, 12), y + 2); c.lineTo(x + Math.min(nw - 2, 12), y + st.rh - 2); c.fill(); }
       if (n.po) { c.fillStyle = 'rgba(0,0,0,.6)'; c.beginPath(); c.arc(x + 5, y + st.rh / 2, 3, 0, 7); c.fill(); }
-      if (nw > 26 && st.rh >= 11) { c.fillStyle = 'rgba(0,0,0,.65)'; c.font = '10px system-ui'; c.fillText(noteName(n.k), x + 4, y + st.rh - 4); }
+      if (nw > 26 && st.rh >= 11) { c.fillStyle = 'rgba(0,0,0,.65)'; c.font = '10px Manrope, system-ui'; c.fillText(noteName(n.k), x + 4, y + st.rh - 4); }
     }
     if (st.mode === 'select' && st.box) { const b = st.box; c.fillStyle = 'rgba(120,170,255,.15)'; c.strokeStyle = '#8ab4ff'; c.fillRect(b.x, b.y, b.w, b.h); c.strokeRect(b.x + 0.5, b.y + 0.5, b.w, b.h); }
 
     { const cn = st.sel.size > 1 ? chordName([...st.sel].map(n => n.k)) : ''; if (st.chordEl.textContent !== cn) st.chordEl.textContent = cn; }
     c.restore();
     // ruler
-    c.fillStyle = '#14181d'; c.fillRect(0, 0, w, RH); c.fillStyle = '#9aa4b1'; c.font = '11px system-ui';
+    c.fillStyle = '#19151e'; c.fillRect(0, 0, w, RH); c.fillStyle = '#a49bb0'; c.font = '11px Manrope, system-ui';
     for (let t = Math.floor(t0 / BAR) * BAR; t <= t1; t += BAR) { const x = gx(t); if (x < KW) continue; c.fillRect(x, RH - 8, 1, 8); c.fillText(String(t / BAR + 1), x + 3, 14); }
     // keyboard (keys you're playing live light up)
     const liveOn = app.liveKeys.size > 0;
     if (liveOn) { c.save(); c.beginPath(); c.rect(KW, RH, w - KW, GH); c.clip(); c.fillStyle = 'rgba(125,255,161,.14)'; for (const k of app.liveKeys.keys()) c.fillRect(KW, gy(k), w - KW, st.rh); c.restore(); }
     c.save(); c.beginPath(); c.rect(0, RH, KW, GH); c.clip();
     for (let k = kTop; k >= kBot; k--) {
-      const y = gy(k), b = isBlack(k), lit = st.held === k || (liveOn && app.liveKeys.has(k)); c.fillStyle = lit ? '#7dffa1' : b ? '#1a1d21' : '#e9ecef'; c.fillRect(b ? 0 : 0, y, b ? KW * 0.62 : KW, st.rh - 1);
-      if (k % 12 === 0) { c.fillStyle = '#555'; c.font = '10px system-ui'; c.fillText(noteName(k), KW - 30, y + st.rh - 3); }
+      const y = gy(k), b = isBlack(k), lit = st.held === k || (liveOn && app.liveKeys.has(k)); c.fillStyle = lit ? '#c3adff' : b ? '#1e1924' : '#eceaee'; c.fillRect(b ? 0 : 0, y, b ? KW * 0.62 : KW, st.rh - 1);
+      if (k % 12 === 0) { c.fillStyle = '#564967'; c.font = '10px Manrope, system-ui'; c.fillText(noteName(k), KW - 30, y + st.rh - 3); }
     }
     c.restore();
     // velocity lane
-    const vy = RH + GH; c.fillStyle = '#161a1f'; c.fillRect(0, vy, w, VH); c.fillStyle = '#2c333b'; c.fillRect(0, vy, w, 1);
-    c.fillStyle = '#6b7480'; c.font = '10px system-ui'; c.fillText('Velocity', 6, vy + 14);
+    const vy = RH + GH; c.fillStyle = '#1b1720'; c.fillRect(0, vy, w, VH); c.fillStyle = '#342c3f'; c.fillRect(0, vy, w, 1);
+    c.fillStyle = '#77658f'; c.font = '10px Manrope, system-ui'; c.fillText('Velocity', 6, vy + 14);
     c.save(); c.beginPath(); c.rect(KW, vy, w - KW, VH); c.clip();
     for (const n of arr) { const x = gx(n.t); if (x < KW - 4 || x > w) continue; const hh = n.v * (VH - 12); c.fillStyle = st.sel.has(n) ? '#ffe9a8' : col; c.fillRect(x, vy + VH - 4 - hh, 3, hh); c.beginPath(); c.arc(x + 1.5, vy + VH - 4 - hh, 3, 0, 7); c.fill(); }
     c.restore();
-    c.fillStyle = '#14181d'; c.fillRect(0, 0, KW, RH);
+    c.fillStyle = '#19151e'; c.fillRect(0, 0, KW, RH);
   }
 
   /* ---------------- interaction ---------------- */

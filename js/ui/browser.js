@@ -159,19 +159,19 @@ export function initBrowser(app) {
   }
   let pvDirty = true;
   function drawPreview() {
-    const { c, w, h: H } = fitCanvas(pvCv); c.fillStyle = '#12161a'; c.fillRect(0, 0, w, H);
+    const { c, w, h: H } = fitCanvas(pvCv); c.fillStyle = '#16131b'; c.fillRect(0, 0, w, H);
     const it = cur?.it, info = app.engine.pvInfo, now = app.engine.ctx.currentTime;
     if (it?.kind === 'sample') {
       const s = app.samples.get(it.id); if (!s) return;
-      drawWave(c, s.buffer, 0, 3, w, H - 6, '#4fb3ff');
+      drawWave(c, s.buffer, 0, 3, w, H - 6, '#8f7bff');
       if (info && info.id === it.id) {
         let pos = info.off + (now - info.t0); if (info.loop) pos %= info.dur;
-        if (pos >= 0 && pos <= info.dur) { const x = pos / info.dur * w; c.fillStyle = 'rgba(0,0,0,.35)'; c.fillRect(0, 0, x, H); c.fillStyle = '#7dffa1'; c.fillRect(x, 0, 2, H); }
+        if (pos >= 0 && pos <= info.dur) { const x = pos / info.dur * w; c.fillStyle = 'rgba(0,0,0,.35)'; c.fillRect(0, 0, x, H); c.fillStyle = '#c3adff'; c.fillRect(x, 0, 2, H); }
       }
     } else if (it?.kind === 'inst' && it.type !== 'sampler') {
-      c.fillStyle = '#6b7480'; c.font = '11px system-ui'; c.fillText(info?.inst ? '♪ auditioning…' : 'Click ▶ or here to hear this preset', 8, H / 2 + 4);
+      c.fillStyle = '#77658f'; c.font = '11px Manrope, system-ui'; c.fillText(info?.inst ? '♪ auditioning…' : 'Click ▶ or here to hear this preset', 8, H / 2 + 4);
       if (info?.inst) { const f = Math.min(1, (now - info.t0) / info.dur); c.fillStyle = '#c993ff'; c.fillRect(0, H - 3, f * w, 3); }
-    } else { c.fillStyle = '#4a535e'; c.font = '11px system-ui'; c.fillText(it ? 'No audio preview' : 'Select a sound to preview it', 8, H / 2 + 4); }
+    } else { c.fillStyle = '#554966'; c.font = '11px Manrope, system-ui'; c.fillText(it ? 'No audio preview' : 'Select a sound to preview it', 8, H / 2 + 4); }
   }
 
   /* ---------- keyboard ---------- */

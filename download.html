@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Xanology Pro for Windows</title>
+<meta name="description" content="Xanology Pro: the Xanology music studio as a free Windows app.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --bg: #17131d; --ink: #ece6f4; --dim: #a397b4; --line: #3a3146; --lil: #c3adff; --amber: #ffb547; --panel: #211b29;
+    --disp: 'Bricolage Grotesque', 'Manrope', system-ui, sans-serif; }
+  * { box-sizing: border-box; }
+  html { background: var(--bg); color: var(--ink); font: 16px/1.55 Manrope, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  body { margin: 0; overflow-x: hidden; }
+  a { color: inherit; }
+  :focus-visible { outline: 2px solid var(--lil); outline-offset: 3px; border-radius: 6px; }
+  .wrap { max-width: 1160px; margin: 0 auto; padding: 0 28px; }
+
+  nav { display: flex; align-items: center; justify-content: space-between; padding: 22px 0; }
+  .logo { font: 800 22px var(--disp); letter-spacing: -.03em; text-decoration: none; }
+  .logo b { color: var(--lil); }
+  nav a.back { color: var(--dim); text-decoration: none; font-weight: 600; font-size: 14px; }
+  nav a.back:hover { color: var(--ink); }
+
+  /* hero: the headline is the one loud thing on the page */
+  .hero { padding: 64px 0 40px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  h1 { font: 800 clamp(52px, 9.5vw, 128px)/.9 var(--disp); letter-spacing: -.055em; margin: 0; max-width: 11ch; }
+  .lede { font-size: 19px; color: #d6cde2; max-width: 34em; margin: 0; }
+  .cta { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; margin-top: 6px; }
+  .dl { position: relative; display: inline-block; }
+  .dl-btn { display: inline-flex; align-items: center; gap: 14px; padding: 18px 28px 18px 22px; border-radius: 16px; border: 0; background: var(--amber); color: #20130a;
+    font: 700 18px var(--disp); letter-spacing: -.01em; filter: blur(5px) saturate(.7); opacity: .75; pointer-events: none; user-select: none; }
+  .dl-btn svg { width: 22px; height: 22px; }
+  .dl-soon { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); white-space: nowrap; padding: 7px 14px; border-radius: 999px; background: rgba(23,19,29,.86); border: 1px solid #4a3d5e; font: 700 14px var(--disp); color: var(--ink); }
+  .reqs { color: var(--dim); font-size: 14px; margin: 0; }
+  .reqs strong { color: var(--ink); font-weight: 700; }
+
+  .shot { margin: 30px 0 0; position: relative; }
+  .shot img { display: block; width: 100%; height: auto; border-radius: 14px; border: 1px solid #3d3350;
+    box-shadow: 0 40px 120px -30px rgba(169,139,255,.45), 0 0 0 6px rgba(255,255,255,.025); }
+  .shot figcaption { color: var(--dim); font-size: 13px; margin-top: 12px; }
+
+  section.what { padding: 90px 0 40px; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 48px; align-items: start; }
+  h2 { font: 800 clamp(32px, 4.4vw, 52px)/1 var(--disp); letter-spacing: -.04em; margin: 0; }
+  .what p.side { color: var(--dim); margin: 16px 0 0; max-width: 26em; }
+  dl { margin: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 34px 40px; }
+  dt { font: 700 20px var(--disp); letter-spacing: -.02em; margin-bottom: 6px; }
+  dd { margin: 0; color: #cbc1d8; font-size: 15px; }
+  .plugins { margin: 60px 0 0; }
+  .plugins img { width: 100%; border-radius: 14px; border: 1px solid #3d3350; display: block; }
+
+  .carry { margin: 80px 0 0; padding: 34px 36px; border-radius: 20px; background: linear-gradient(120deg, #2b2240, #1e1828 70%); border: 1px solid #3d3350;
+    display: flex; gap: 30px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+  .carry h3 { font: 700 26px var(--disp); letter-spacing: -.03em; margin: 0 0 6px; }
+  .carry p { margin: 0; color: #cbc1d8; max-width: 38em; }
+  .btn2 { display: inline-block; padding: 13px 20px; border-radius: 12px; border: 1px solid var(--lil); color: var(--ink); text-decoration: none; font-weight: 700; white-space: nowrap; }
+  .btn2:hover { background: rgba(195,173,255,.12); }
+
+  footer { padding: 70px 0 50px; color: var(--dim); font-size: 14px; display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+
+  @media (max-width: 820px) {
+    section.what { grid-template-columns: 1fr; gap: 30px; padding-top: 60px; }
+    dl { grid-template-columns: 1fr; }
+    .hero { padding-top: 30px; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    h1 { animation: rise .9s cubic-bezier(.2,.7,.2,1) both; }
+    @keyframes rise { from { opacity: 0; transform: translateY(18px); letter-spacing: -.02em; } }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <a class="logo" href="./">Xan<b>ology</b></a>
+    <a class="back" href="./">Open the studio in your browser</a>
+  </nav>
+
+  <header class="hero">
+    <h1>Upgrade to Xanology Pro</h1>
+    <p class="lede">Xanology Pro is the same studio as a Windows app, with its own window, your files on your PC and faster audio. It's free.</p>
+    <div class="cta">
+      <div class="dl">
+        <span class="dl-btn" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 5.5 10.5 4.4v7.1H3zm0 13 7.5 1.1v-7H3zm8.4 1.2L21 21v-8.4h-9.6zm0-15.4v7.2H21V3z"/></svg>
+          Download for Windows
+        </span>
+        <span class="dl-soon" role="status">Coming soon</span>
+      </div>
+      <p class="reqs"><strong>Free.</strong> The installer is still being built.<br>Windows 10 and 11, 64-bit.</p>
+    </div>
+    <figure class="shot">
+      <img src="img/studio.jpg" alt="Xanology with the playlist, channel rack, piano roll and mixer open" width="1600" height="900">
+      <figcaption>The browser version you can use today. Pro keeps the same layout.</figcaption>
+    </figure>
+  </header>
+
+  <section class="what" aria-labelledby="what-h">
+    <div>
+      <h2 id="what-h">What Pro adds</h2>
+      <p class="side">Everything from the browser version comes along: the rack, piano roll, playlist, mixer, Groove Warp and every effect. These are the plans for the first release.</p>
+    </div>
+    <dl>
+      <div><dt>A real app</dt><dd>Opens from the Start menu in its own window, with no browser tabs and no internet needed.</dd></div>
+      <div><dt>Your files, your folders</dt><dd>Save projects and drum kits straight to folders on your PC instead of browser storage.</dd></div>
+      <div><dt>Faster audio</dt><dd>Talks to Windows audio directly for lower delay when you play keys or record.</dd></div>
+      <div><dt>Bigger kits, no slowdown</dt><dd>Loads huge sample libraries from disk as you use them.</dd></div>
+    </dl>
+  </section>
+
+  <figure class="plugins">
+    <img src="img/studio-plugins.jpg" alt="Space Reverb plugin window open over the playlist" loading="lazy" width="1600" height="900">
+  </figure>
+
+  <div class="carry">
+    <div>
+      <h3>Your beats come with you</h3>
+      <p>Projects you save in the browser version can be downloaded as a project file (File → Download project file) and opened in Pro.</p>
+    </div>
+    <a class="btn2" href="./">Keep making beats in the browser</a>
+  </div>
+
+  <footer>
+    <span>Xanology Pro is free. Made by xanparty.</span>
+    <a href="./">Xanology</a>
+  </footer>
+</div>
+</body>
+</html>

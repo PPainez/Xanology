@@ -6,6 +6,7 @@ import { WC_PRESETS, ZEN_TONES, ZEN_WAVES, zenParams, INST_NAMES, trimInfo } fro
 import { WT_NAMES, WT_F, buildTable } from '../wt.js';
 import { SLICINGS } from '../slicer.js';
 import { WARP_BANKS } from '../warp.js';
+import { faceplate, hasFace, FACE_SIZE } from './faceplate.js';
 
 const LFO_SYNC = [...SYNC.map((s, i) => [s[0], i]), ['2 bars', 12], ['4 bars', 13]];
 const TIME = (k, l, max = 10) => [k, l, 0.0005, max, 's', 'log'];
@@ -65,14 +66,14 @@ export function initPlugins(app) {
     const touch = () => app.touch('param'), commit = () => app.commit('chan');
     const cv = h('canvas', { class: 'smp-wave' });
     const drawW = () => {
-      const { c, w, h: H } = fitCanvas(cv); c.fillStyle = '#15191d'; c.fillRect(0, 0, w, H);
-      if (!s) { c.fillStyle = '#6b7480'; c.font = '13px system-ui'; c.fillText('Drop a sample here (from the browser or your files)', 14, H / 2); return; }
-      if (!s.buffer) { c.fillStyle = '#6b7480'; c.font = '13px system-ui'; c.fillText('Loading ' + s.name + '…', 14, H / 2); app.loadSample(s.id).then(() => cv.isConnected && drawW()); return; }
+      const { c, w, h: H } = fitCanvas(cv); c.fillStyle = '#19161e'; c.fillRect(0, 0, w, H);
+      if (!s) { c.fillStyle = '#77658f'; c.font = '13px Manrope, system-ui'; c.fillText('Drop a sample here (from the browser or your files)', 14, H / 2); return; }
+      if (!s.buffer) { c.fillStyle = '#77658f'; c.font = '13px Manrope, system-ui'; c.fillText('Loading ' + s.name + '…', 14, H / 2); app.loadSample(s.id).then(() => cv.isConnected && drawW()); return; }
       drawWave(c, s.buffer, 0, 6, w, H - 12, ch.color, p.reverse ? 1 : 0, p.reverse ? 0 : 1);
-      if (p.reverse) { c.save(); c.translate(w, 0); c.scale(-1, 1); c.clearRect(0, 0, w, H); c.fillStyle = '#15191d'; c.fillRect(0, 0, w, H); drawWave(c, s.buffer, 0, 6, w, H - 12, ch.color); c.restore(); }
-      const x = (p.start || 0) * w; c.fillStyle = 'rgba(0,0,0,.45)'; c.fillRect(0, 0, x, H); c.fillStyle = '#7dffa1'; c.fillRect(x, 0, 2, H);
+      if (p.reverse) { c.save(); c.translate(w, 0); c.scale(-1, 1); c.clearRect(0, 0, w, H); c.fillStyle = '#19161e'; c.fillRect(0, 0, w, H); drawWave(c, s.buffer, 0, 6, w, H - 12, ch.color); c.restore(); }
+      const x = (p.start || 0) * w; c.fillStyle = 'rgba(0,0,0,.45)'; c.fillRect(0, 0, x, H); c.fillStyle = '#c3adff'; c.fillRect(x, 0, 2, H);
       if (p.trim > 0) { const bb = p.reverse ? (s.rev || s.buffer) : s.buffer, [ta, tb] = trimInfo(bb, p.trim), d = bb.duration, xa = ta / d * w, xb = tb / d * w; c.fillStyle = 'rgba(255,90,74,.22)'; c.fillRect(0, 0, xa, H); c.fillRect(xb, 0, w - xb, H); c.fillStyle = '#ff7a6a'; c.fillRect(xa, 0, 1, H); c.fillRect(xb - 1, 0, 1, H); }
-      c.fillStyle = '#cfd6de'; c.font = '11px system-ui'; c.fillText(s.name + ' · ' + s.buffer.duration.toFixed(2) + ' s', 8, 14);
+      c.fillStyle = '#d6d2db'; c.font = '11px Manrope, system-ui'; c.fillText(s.name + ' · ' + s.buffer.duration.toFixed(2) + ' s', 8, 14);
     };
     requestAnimationFrame(drawW); W.onResize(drawW);
     cv.addEventListener('pointerdown', e => { if (!s) return; cv.setPointerCapture(e.pointerId); const set = ev => { const r = cv.getBoundingClientRect(); p.start = Math.max(0, Math.min(0.98, (ev.clientX - r.left) / r.width)); drawW(); touch(); hint('Start ' + Math.round(p.start * 100) + '%'); }; set(e); const mv = ev => set(ev); const up = () => { cv.removeEventListener('pointermove', mv); cv.removeEventListener('pointerup', up); commit(); }; cv.addEventListener('pointermove', mv); cv.addEventListener('pointerup', up); });
@@ -93,23 +94,23 @@ export function initPlugins(app) {
   function wtDisplay(ch, P) {
     const p = ch.params, cv = h('canvas', { class: 'wt-cv' });
     const draw = () => {
-      const { c, w, h: H } = fitCanvas(cv); c.fillStyle = '#101418'; c.fillRect(0, 0, w, H);
+      const { c, w, h: H } = fitCanvas(cv); c.fillStyle = '#141118'; c.fillRect(0, 0, w, H);
       const tab = buildTable(p[P + '_tab'] | 0), on = !!p[P + '_on'], pos = p[P + '_pos'] || 0, cur = Math.round(pos * (WT_F - 1));
       for (let f = WT_F - 1; f >= 0; f -= 1) {
         const d = tab.frames[f][0], ox = f * (w * 0.18) / WT_F, oy = -f * (H * 0.35) / WT_F, ww = w * 0.8, hh = H * 0.32, by = H * 0.68;
-        c.strokeStyle = f === cur ? (on ? '#7dffa1' : '#6b7480') : `rgba(110,180,255,${0.08 + 0.12 * (f % 3 === 0)})`; c.lineWidth = f === cur ? 2 : 1;
+        c.strokeStyle = f === cur ? (on ? '#c3adff' : '#77658f') : `rgba(110,180,255,${0.08 + 0.12 * (f % 3 === 0)})`; c.lineWidth = f === cur ? 2 : 1;
         c.beginPath(); for (let i = 0; i <= 96; i++) { const x = ox + i / 96 * ww, y = by + oy - d[Math.floor(i / 96 * (d.length - 2))] * hh; i ? c.lineTo(x, y) : c.moveTo(x, y); } c.stroke();
       }
-      c.fillStyle = '#9aa4b1'; c.font = '10px system-ui'; c.fillText(WT_NAMES[p[P + '_tab'] | 0] + ' · frame ' + (cur + 1) + '/' + WT_F, 6, 12);
+      c.fillStyle = '#a49bb0'; c.font = '10px Manrope, system-ui'; c.fillText(WT_NAMES[p[P + '_tab'] | 0] + ' · frame ' + (cur + 1) + '/' + WT_F, 6, 12);
     };
     requestAnimationFrame(draw); cv.redraw = draw; return cv;
   }
   function envCanvas(p, P) {
     const cv = h('canvas', { class: 'env-cv' });
     cv.redraw = () => {
-      const { c, w, h: H } = fitCanvas(cv); c.fillStyle = '#101418'; c.fillRect(0, 0, w, H);
+      const { c, w, h: H } = fitCanvas(cv); c.fillStyle = '#141118'; c.fillRect(0, 0, w, H);
       const a = p[P + '_a'], d = p[P + '_d'], s = p[P + '_s'], r = p[P + '_r'], tot = a + d + r + 0.3, X = t => 4 + (w - 8) * t / tot, Y = v => H - 4 - (H - 8) * v;
-      c.strokeStyle = '#7dffa1'; c.lineWidth = 2; c.beginPath(); c.moveTo(X(0), Y(0)); c.lineTo(X(a), Y(1)); c.lineTo(X(a + d), Y(s)); c.lineTo(X(a + d + 0.3), Y(s)); c.lineTo(X(tot), Y(0)); c.stroke();
+      c.strokeStyle = '#c3adff'; c.lineWidth = 2; c.beginPath(); c.moveTo(X(0), Y(0)); c.lineTo(X(a), Y(1)); c.lineTo(X(a + d), Y(s)); c.lineTo(X(a + d + 0.3), Y(s)); c.lineTo(X(tot), Y(0)); c.stroke();
     };
     requestAnimationFrame(cv.redraw); return cv;
   }
@@ -178,7 +179,7 @@ export function initPlugins(app) {
     const def = FX_DEFS[f.type], wid = 'fx:' + stripIdx + ':' + slot;
     f.params ||= {}; for (const d of def.params) if (f.params[d.k] === undefined) f.params[d.k] = Array.isArray(d.def) ? d.def.map(x => [...x]) : d.def;
     getWin(wid)?.close();
-    const big = { eq: [620, 420], shaper: [400, 520], eq7: [780, 520], warp: [960, 560], clip: [440, 400] }[f.type] || [460, 300];
+    const big = { shaper: [400, 520], eq7: [780, 520], warp: [960, 560] }[f.type] || FACE_SIZE[f.type] || (hasFace(f.type) ? [580, 450] : [460, 300]);
     const W = win(wid, def.name + ' — ' + (stripIdx === 0 ? 'Master' : 'Insert ' + stripIdx) + ' slot ' + (slot + 1), { temp: true, def: { x: 200 + slot * 20, y: 50 + slot * 16, w: big[0], h: big[1] }, minW: 320, minH: 200 });
     W.body.classList.add('plug');
     const p = f.params || (f.params = {}); const touch = () => { app.touch('param'); extra.redraw?.(); }, commit = () => app.commit('mixer');
@@ -186,17 +187,31 @@ export function initPlugins(app) {
     if (f.type === 'shaper') { W.body.append(shaperEditor(f, W)); W.open(); return; }
     if (f.type === 'eq7') { W.body.append(eq7Editor(f, W, stripIdx, slot)); W.open(); return; }
     if (f.type === 'warp') { W.body.append(warpEditor(f, W)); W.open(); return; }
+    if (hasFace(f.type)) { // studio faceplate with a live display
+      const special = (d, redraw) => {
+        if (d.type !== 'ir') return h('div');
+        const irs = [...app.samples.values()].filter(s => s.kind === 'ir' || !s.factory);
+        const sel = select(irs.map(s => [s.name + (s.factory ? '' : ' (yours)'), s.id]), p.ir ?? d.def, v => { p.ir = v; app.touch('param'); commit(); redraw(); }, 'sm pf-sel');
+        const zone = h('div', { class: 'ir-drop pf-drop' }, 'Drop an audio file or sample here to use it as the space');
+        zone.addEventListener('dragover', e => { if (hasFiles(e) || dragData(e)?.kind === 'sample') e.preventDefault(); });
+        zone.addEventListener('drop', async e => { e.preventDefault(); const dd = dragData(e); let id = dd?.kind === 'sample' ? dd.id : null; if (!id && hasFiles(e)) id = (await app.importFiles(await app.filesFromDrop(e.dataTransfer)))[0]; if (id) { p.ir = id; commit(); openFx(stripIdx, slot); } });
+        return h('div', { class: 'pf-seg-wrap pf-ir' }, h('div', { class: 'pf-cap' }, d.label), sel, zone);
+      };
+      W.body.classList.add('pfwin');
+      W.body.append(faceplate({ app, f, W, def, stripIdx, slot, touch: () => app.touch('param'), commit, special, autoMenu: () => undefined }));
+      W.open(); return;
+    }
     if (f.type === 'clip') { // transfer curve: input level → output level, with the threshold marked
       const cv = h('canvas', { class: 'eq-cv clip-cv' }); extra = cv;
       cv.redraw = () => requestAnimationFrame(() => {
         const { c, w, h: H } = fitCanvas(cv), T = Math.max(0.02, p.thr ?? 0.8), g = Math.pow(10, (p.post ?? 0) / 20), IN = 1.6, pad = 8, X = v => pad + v / IN * (w - 2 * pad), Y = v => H - pad - v / 1.1 * (H - 2 * pad);
-        c.fillStyle = '#101418'; c.fillRect(0, 0, w, H); c.strokeStyle = '#2a3138'; c.lineWidth = 1;
+        c.fillStyle = '#141118'; c.fillRect(0, 0, w, H); c.strokeStyle = '#322a3c'; c.lineWidth = 1;
         for (const v of [0.5, 1, 1.5]) { c.beginPath(); c.moveTo(X(v), 0); c.lineTo(X(v), H); c.stroke(); }
         c.beginPath(); c.moveTo(0, Y(1)); c.lineTo(w, Y(1)); c.stroke();
-        c.setLineDash([4, 4]); c.strokeStyle = '#4a5560'; c.beginPath(); c.moveTo(X(0), Y(0)); c.lineTo(X(1.1), Y(1.1)); c.stroke();
-        c.strokeStyle = '#ff9a3c'; c.beginPath(); c.moveTo(X(T), 0); c.lineTo(X(T), H); c.stroke(); c.setLineDash([]);
-        c.strokeStyle = '#7dffa1'; c.lineWidth = 2; c.beginPath(); for (let i = 0; i <= 200; i++) { const a = i / 200 * IN, y = Y(Math.min(1.1, softClip(a, T) * g)); i ? c.lineTo(X(a), y) : c.moveTo(X(a), y); } c.stroke();
-        c.fillStyle = '#9aa4b1'; c.font = '10px system-ui'; c.fillText('0 dB', 4, Y(1) - 3); c.fillStyle = '#ff9a3c'; c.fillText('threshold ' + (20 * Math.log10(T)).toFixed(1) + ' dB', X(T) + 4, 12);
+        c.setLineDash([4, 4]); c.strokeStyle = '#564967'; c.beginPath(); c.moveTo(X(0), Y(0)); c.lineTo(X(1.1), Y(1.1)); c.stroke();
+        c.strokeStyle = '#ffb547'; c.beginPath(); c.moveTo(X(T), 0); c.lineTo(X(T), H); c.stroke(); c.setLineDash([]);
+        c.strokeStyle = '#c3adff'; c.lineWidth = 2; c.beginPath(); for (let i = 0; i <= 200; i++) { const a = i / 200 * IN, y = Y(Math.min(1.1, softClip(a, T) * g)); i ? c.lineTo(X(a), y) : c.moveTo(X(a), y); } c.stroke();
+        c.fillStyle = '#a49bb0'; c.font = '10px Manrope, system-ui'; c.fillText('0 dB', 4, Y(1) - 3); c.fillStyle = '#ffb547'; c.fillText('threshold ' + (20 * Math.log10(T)).toFixed(1) + ' dB', X(T) + 4, 12);
       });
       requestAnimationFrame(cv.redraw); W.onResize(cv.redraw);
     }
@@ -205,10 +220,10 @@ export function initPlugins(app) {
       cv.redraw = () => setTimeout(() => {
         const fx = app.engine.graph.strips[stripIdx]?.slots[slot]?.fx; if (!fx?.response) return;
         const { c, w, h: H } = fitCanvas(cv), N = 200, fr = new Float32Array(N); for (let i = 0; i < N; i++) fr[i] = 20 * Math.pow(1000, i / (N - 1));
-        const mag = fx.response(fr); c.fillStyle = '#101418'; c.fillRect(0, 0, w, H);
-        c.strokeStyle = '#2a3138'; for (const g of [-12, -6, 0, 6, 12]) { const y = H / 2 - g / 24 * H; c.beginPath(); c.moveTo(0, y); c.lineTo(w, y); c.stroke(); }
-        for (const hz of [100, 1000, 10000]) { const x = Math.log(hz / 20) / Math.log(1000) * w; c.beginPath(); c.moveTo(x, 0); c.lineTo(x, H); c.stroke(); c.fillStyle = '#6b7480'; c.font = '10px system-ui'; c.fillText(hz >= 1000 ? hz / 1000 + 'k' : hz, x + 3, H - 4); }
-        c.strokeStyle = '#7dffa1'; c.lineWidth = 2; c.beginPath();
+        const mag = fx.response(fr); c.fillStyle = '#141118'; c.fillRect(0, 0, w, H);
+        c.strokeStyle = '#322a3c'; for (const g of [-12, -6, 0, 6, 12]) { const y = H / 2 - g / 24 * H; c.beginPath(); c.moveTo(0, y); c.lineTo(w, y); c.stroke(); }
+        for (const hz of [100, 1000, 10000]) { const x = Math.log(hz / 20) / Math.log(1000) * w; c.beginPath(); c.moveTo(x, 0); c.lineTo(x, H); c.stroke(); c.fillStyle = '#77658f'; c.font = '10px Manrope, system-ui'; c.fillText(hz >= 1000 ? hz / 1000 + 'k' : hz, x + 3, H - 4); }
+        c.strokeStyle = '#c3adff'; c.lineWidth = 2; c.beginPath();
         for (let i = 0; i < N; i++) { const db = 20 * Math.log10(mag[i] + 1e-9), x = i / (N - 1) * w, y = H / 2 - Math.max(-24, Math.min(24, db)) / 48 * H; i ? c.lineTo(x, y) : c.moveTo(x, y); }
         c.stroke();
       }, 60);
@@ -256,14 +271,14 @@ export function initPlugins(app) {
     const X = t => { const s = smp(), w = cv.getBoundingClientRect().width; return s ? t / s.buffer.duration * w : 0; };
     const T = x => { const s = smp(), w = cv.getBoundingClientRect().width; return s ? Math.max(0, Math.min(s.buffer.duration, x / w * s.buffer.duration)) : 0; };
     function draw() {
-      const { c, w, h: H } = fitCanvas(cv), s = smp(); c.fillStyle = '#121619'; c.fillRect(0, 0, w, H);
-      if (!s) { c.fillStyle = '#6b7480'; c.font = '14px system-ui'; c.fillText('Drop a loop here (or press Load) — BPM, loop points and slices are found automatically', 16, H / 2); return; }
+      const { c, w, h: H } = fitCanvas(cv), s = smp(); c.fillStyle = '#16131a'; c.fillRect(0, 0, w, H);
+      if (!s) { c.fillStyle = '#77658f'; c.font = '14px Manrope, system-ui'; c.fillText('Drop a loop here (or press Load) — BPM, loop points and slices are found automatically', 16, H / 2); return; }
       drawWave(c, s.buffer, 0, 18, w, H - 24, '#ef7f4d');
       const xs = X(p.start), xe = X(p.end); c.fillStyle = 'rgba(0,0,0,.55)'; c.fillRect(0, 0, xs, H); c.fillRect(xe, 0, w - xe, H);
       const beat = 60 / p.bpm;
-      for (let t = p.start, k = 0; t <= p.end + 1e-6; t += beat, k++) { c.fillStyle = k % 4 ? 'rgba(255,255,255,.10)' : 'rgba(255,255,255,.28)'; c.fillRect(Math.round(X(t)), 14, 1, H - 14); if (k % 4 === 0 && t < p.end - 1e-3) { c.fillStyle = '#9aa4b1'; c.font = '10px system-ui'; c.fillText(String(k / 4 + 1), X(t) + 3, 11); } }
-      p.slices.forEach((t, i) => { const x = Math.round(X(t)); c.fillStyle = '#7dffa1'; c.fillRect(x, 14, 1.5, H - 14); c.fillStyle = '#0d2016'; c.fillRect(x, H - 14, 18, 14); c.fillStyle = '#7dffa1'; c.font = '9px system-ui'; c.fillText(String(i + 1), x + 2, H - 4); });
-      for (const [x, lbl] of [[xs, '['], [xe, ']']]) { c.fillStyle = '#ff9a3c'; c.fillRect(x - 1, 0, 3, H); c.fillRect(lbl === '[' ? x : x - 10, 0, 10, 12); }
+      for (let t = p.start, k = 0; t <= p.end + 1e-6; t += beat, k++) { c.fillStyle = k % 4 ? 'rgba(255,255,255,.10)' : 'rgba(255,255,255,.28)'; c.fillRect(Math.round(X(t)), 14, 1, H - 14); if (k % 4 === 0 && t < p.end - 1e-3) { c.fillStyle = '#a49bb0'; c.font = '10px Manrope, system-ui'; c.fillText(String(k / 4 + 1), X(t) + 3, 11); } }
+      p.slices.forEach((t, i) => { const x = Math.round(X(t)); c.fillStyle = '#c3adff'; c.fillRect(x, 14, 1.5, H - 14); c.fillStyle = '#0d2016'; c.fillRect(x, H - 14, 18, 14); c.fillStyle = '#c3adff'; c.font = '9px Manrope, system-ui'; c.fillText(String(i + 1), x + 2, H - 4); });
+      for (const [x, lbl] of [[xs, '['], [xe, ']']]) { c.fillStyle = '#ffb547'; c.fillRect(x - 1, 0, 3, H); c.fillRect(lbl === '[' ? x : x - 10, 0, 10, 12); }
       const pv = app.engine.pvInfo; if (pv?.region && pv.id === s.id) { const pos = p.start + ((app.engine.ctx.currentTime - pv.t0) % (p.end - p.start)); c.fillStyle = '#fff'; c.fillRect(X(pos), 0, 2, H); }
     }
     let drag = null;
@@ -349,13 +364,13 @@ export function initPlugins(app) {
         }
       }
       // grid
-      c.font = '10px system-ui'; c.textAlign = 'center';
-      for (const fr of [20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000]) { const x = fx2x(fr, w); c.fillStyle = 'rgba(255,255,255,.07)'; c.fillRect(x, PAD.t, 1, hh); c.fillStyle = '#8b96a3'; c.fillText(fr >= 1000 ? fr / 1000 + 'k' : fr, x, H2 - 6); }
+      c.font = '10px Manrope, system-ui'; c.textAlign = 'center';
+      for (const fr of [20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000]) { const x = fx2x(fr, w); c.fillStyle = 'rgba(255,255,255,.07)'; c.fillRect(x, PAD.t, 1, hh); c.fillStyle = '#958ba3'; c.fillText(fr >= 1000 ? fr / 1000 + 'k' : fr, x, H2 - 6); }
       c.textAlign = 'right';
-      for (const g of [-18, -12, -6, 0, 6, 12, 18]) { const y = g2y(g, hh); c.fillStyle = g === 0 ? 'rgba(255,255,255,.22)' : 'rgba(255,255,255,.06)'; c.fillRect(PAD.l, y, w, 1); c.fillStyle = '#8b96a3'; c.fillText((g > 0 ? '+' : '') + g, PAD.l - 5, y + 3); }
+      for (const g of [-18, -12, -6, 0, 6, 12, 18]) { const y = g2y(g, hh); c.fillStyle = g === 0 ? 'rgba(255,255,255,.22)' : 'rgba(255,255,255,.06)'; c.fillRect(PAD.l, y, w, 1); c.fillStyle = '#958ba3'; c.fillText((g > 0 ? '+' : '') + g, PAD.l - 5, y + 3); }
       c.textAlign = 'left';
       const zones = [['SUB', 20, 60], ['LOW', 60, 250], ['LOW MID', 250, 800], ['MID', 800, 2500], ['HIGH MID', 2500, 6000], ['AIR', 6000, 20000]];
-      for (const [nm, a, b] of zones) { const xa = fx2x(a, w), xb = fx2x(b, w); c.fillStyle = 'rgba(255,255,255,.05)'; c.fillRect(xa + 1, 3, xb - xa - 2, 14); c.fillStyle = '#9aa4b1'; c.font = '9px system-ui'; c.textAlign = 'center'; c.fillText(nm, (xa + xb) / 2, 13); }
+      for (const [nm, a, b] of zones) { const xa = fx2x(a, w), xb = fx2x(b, w); c.fillStyle = 'rgba(255,255,255,.05)'; c.fillRect(xa + 1, 3, xb - xa - 2, 14); c.fillStyle = '#a49bb0'; c.font = '9px Manrope, system-ui'; c.textAlign = 'center'; c.fillText(nm, (xa + xb) / 2, 13); }
       c.textAlign = 'left';
       if (!fx) return;
       // selected band's own curve (filled), then total curve
@@ -369,8 +384,8 @@ export function initPlugins(app) {
       for (let i = 0; i < 7; i++) {
         const n = i + 1, x = fx2x(p['f' + n], w), y = nodeY(n, hh), on = !!p['on' + n];
         c.beginPath(); c.arc(x, y, i === sel ? 10 : 8.5, 0, 7); c.fillStyle = on ? EQ7_COLORS[i] + (i === sel ? 'ee' : '99') : 'rgba(80,85,95,.6)'; c.fill();
-        c.lineWidth = i === sel ? 2 : 1; c.strokeStyle = on ? '#fff' : '#666'; c.stroke();
-        c.fillStyle = '#120f1d'; c.font = 'bold 10px system-ui'; c.textAlign = 'center'; c.fillText(String(n), x, y + 3.5); c.textAlign = 'left';
+        c.lineWidth = i === sel ? 2 : 1; c.strokeStyle = on ? '#fff' : '#67587c'; c.stroke();
+        c.fillStyle = '#120f1d'; c.font = 'bold 10px Manrope, system-ui'; c.textAlign = 'center'; c.fillText(String(n), x, y + 3.5); c.textAlign = 'left';
       }
     }
     // Repaint only when something changed, or ~30 fps while audio plays for the spectrum.
@@ -452,17 +467,17 @@ export function initPlugins(app) {
       const { c, w: W2, h: H2 } = fitCanvas(cv), w = W2 - PAD.l - PAD.r, hh = H2 - PAD.t - PAD.b, L = len(), col = mode === 'T' ? '#b6ff6a' : '#ffb347';
       c.fillStyle = '#1d2a2c'; c.fillRect(0, 0, W2, H2); c.fillStyle = mode === 'T' ? '#243a3d' : '#3a3024'; c.fillRect(PAD.l, PAD.t, w, hh);
       // grid: snap lines, beats, labels
-      const gs = snapB || 0.25; c.font = '10px system-ui';
+      const gs = snapB || 0.25; c.font = '10px Manrope, system-ui';
       for (let b = 0; b <= L + 1e-9; b += gs) { const x = X(b / L, w); c.fillStyle = Math.abs(b - Math.round(b)) < 1e-6 ? 'rgba(255,255,255,.14)' : 'rgba(255,255,255,.05)'; c.fillRect(Math.round(x), PAD.t, 1, hh); }
-      if (mode === 'T') for (let y = 1; y < yMax(); y++) { const yy = Y(y, hh); c.fillStyle = 'rgba(255,255,255,.08)'; c.fillRect(PAD.l, Math.round(yy), w, 1); c.fillStyle = '#7f9a9c'; c.fillText('-' + y, 4, yy + 3); }
-      else for (const y of [0.25, 0.5, 0.75]) { const yy = Y(y, hh); c.fillStyle = 'rgba(255,255,255,.08)'; c.fillRect(PAD.l, Math.round(yy), w, 1); c.fillStyle = '#9a8f7c'; c.fillText(Math.round(y * 100) + '%', 2, yy + 3); }
-      c.fillStyle = '#7f9a9c'; for (let b = 0; b < L; b++) c.fillText(String(b + 1), X(b / L, w) + 3, H2 - 5);
+      if (mode === 'T') for (let y = 1; y < yMax(); y++) { const yy = Y(y, hh); c.fillStyle = 'rgba(255,255,255,.08)'; c.fillRect(PAD.l, Math.round(yy), w, 1); c.fillStyle = '#8b809b'; c.fillText('-' + y, 4, yy + 3); }
+      else for (const y of [0.25, 0.5, 0.75]) { const yy = Y(y, hh); c.fillStyle = 'rgba(255,255,255,.08)'; c.fillRect(PAD.l, Math.round(yy), w, 1); c.fillStyle = '#897d99'; c.fillText(Math.round(y * 100) + '%', 2, yy + 3); }
+      c.fillStyle = '#8b809b'; for (let b = 0; b < L; b++) c.fillText(String(b + 1), X(b / L, w) + 3, H2 - 5);
       if (mode === 'T') { c.strokeStyle = 'rgba(255,255,255,.25)'; c.setLineDash([4, 4]); c.beginPath(); c.moveTo(X(0, w), Y(0, hh)); c.lineTo(X(1, w), Y(L, hh)); c.stroke(); c.setLineDash([]); }
       const P = pts();
       if (mode === 'V') { c.fillStyle = 'rgba(255,179,71,.18)'; c.beginPath(); c.moveTo(X(0, w), Y(0, hh)); for (const [x, y] of P) c.lineTo(X(x, w), Y(y, hh)); c.lineTo(X(1, w), Y(0, hh)); c.fill(); }
       c.strokeStyle = col; c.lineWidth = 2; c.beginPath(); P.forEach(([x, y], i) => { const xx = X(x, w), yy = Y(y, hh); i ? c.lineTo(xx, yy) : c.moveTo(xx, yy); }); c.stroke();
       if (P.length <= 120) for (const [x, y] of P) { c.beginPath(); c.arc(X(x, w), Y(y, hh), 3.5, 0, 7); c.fillStyle = col; c.fill(); c.strokeStyle = '#132022'; c.lineWidth = 1; c.stroke(); }
-      c.fillStyle = col; c.font = '600 11px system-ui'; c.fillText((mode === 'T' ? 'Time: ' : 'Volume: ') + slotName(), PAD.l + 6, PAD.t + 14);
+      c.fillStyle = col; c.font = '600 11px Manrope, system-ui'; c.fillText((mode === 'T' ? 'Time: ' : 'Volume: ') + slotName(), PAD.l + 6, PAD.t + 14);
     }
     const slotName = () => { const b = WARP_BANKS[p.bank | 0], s = mode === 'T' ? b.time[p.ts | 0] : b.vol[p.vs | 0]; return (s?.name || 'Custom') + (edited[mode] ? ' (edited)' : ''); };
     const edited = { T: false, V: false };
@@ -550,9 +565,9 @@ export function initPlugins(app) {
       for (let i = 0; i <= w; i++) { const u = i / w, y = evalCurve(p.pts, u), [px, py] = toPx(u, y); i ? c.lineTo(px, py) : c.moveTo(px, py); }
       c.stroke();
       c.lineWidth = 1.5;
-      for (let j = 0; j < p.pts.length - 1; j++) { if (p.pts[j + 1][0] - p.pts[j][0] < 0.03) continue; const [mx, my] = toPx(...midOf(j)); c.strokeStyle = Math.abs(p.pts[j][2] || 0) > 0.01 ? '#7dffa1' : 'rgba(255,255,255,.5)'; c.beginPath(); c.arc(mx, my, 4, 0, 7); c.stroke(); }
-      for (const pt of p.pts) { const [px, py] = toPx(pt[0], pt[1]); c.fillStyle = '#fff'; c.fillRect(px - 3.5, py - 3.5, 7, 7); c.strokeStyle = '#ff9a3c'; c.strokeRect(px - 3.5, py - 3.5, 7, 7); }
-      c.fillStyle = 'rgba(255,255,255,.4)'; c.font = '10px system-ui'; c.fillText(p.uni ? 'unipolar' : 'bipolar', PAD + 4, PAD + 12);
+      for (let j = 0; j < p.pts.length - 1; j++) { if (p.pts[j + 1][0] - p.pts[j][0] < 0.03) continue; const [mx, my] = toPx(...midOf(j)); c.strokeStyle = Math.abs(p.pts[j][2] || 0) > 0.01 ? '#c3adff' : 'rgba(255,255,255,.5)'; c.beginPath(); c.arc(mx, my, 4, 0, 7); c.stroke(); }
+      for (const pt of p.pts) { const [px, py] = toPx(pt[0], pt[1]); c.fillStyle = '#fff'; c.fillRect(px - 3.5, py - 3.5, 7, 7); c.strokeStyle = '#ffb547'; c.strokeRect(px - 3.5, py - 3.5, 7, 7); }
+      c.fillStyle = 'rgba(255,255,255,.4)'; c.font = '10px Manrope, system-ui'; c.fillText(p.uni ? 'unipolar' : 'bipolar', PAD + 4, PAD + 12);
     }
     const hitPoint = (px, py) => p.pts.findIndex(pt => { const [x, y] = toPx(pt[0], pt[1]); return Math.abs(x - px) < 8 && Math.abs(y - py) < 8; });
     const hitMid = (px, py) => { for (let j = 0; j < p.pts.length - 1; j++) { if (p.pts[j + 1][0] - p.pts[j][0] < 0.03) continue; const [x, y] = toPx(...midOf(j)); if (Math.abs(x - px) < 8 && Math.abs(y - py) < 8) return j; } return -1; };
