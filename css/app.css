@@ -471,9 +471,6 @@ body.booting .hm-acts, body.booting .hm-body { opacity: .45; pointer-events: non
 .logo.home-link { cursor: pointer; } .logo.home-link:hover b { text-decoration: underline; }
 .kb-tog { font-size: 15px; padding: 2px 8px; opacity: .55; }
 .kb-tog.on { opacity: 1; color: var(--acc); border-color: var(--acc); }
-.lock { max-width: 320px; margin: 18vh auto 0; display: flex; flex-direction: column; gap: 10px; text-align: center; }
-.lock p { color: var(--dim); margin: 0 0 6px; }
-.lock-err { color: #ff7a7a; font-size: 12px; min-height: 16px; }
 
 /* =====================================================================
    Xanology theme — "late-night session": plum-ink surfaces, lilac for

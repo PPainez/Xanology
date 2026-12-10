@@ -1,6 +1,6 @@
 # Xanology
 
-A private FL-Studio-style music studio that runs in the browser, made for making beats on a Chromebook.
+An FL-Studio-style music studio that runs in the browser, made for making beats on a Chromebook.
 
 **Open the studio:** https://ppainez.github.io/Xanology/
 

@@ -629,19 +629,8 @@ async function boot(start = { kind: 'continue' }) {
   if (start.kind === 'file') openProjectFile(start.file);
   window.addEventListener('beforeunload', () => { try { localStorage.setItem(PKEY, JSON.stringify(app.p)); } catch { /* */ } });
 }
-// ---- private lock (password checked by hash; this is a soft lock on a static site, not real security) ----
-const LOCK_HASH = 'fa98c982008de8edac789134822ec5d3e08f9563c4539b5290980320825c158b';
-async function sha256(s) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
-function showLock() {
-  const pw = h('input', { class: 'inp', type: 'password', placeholder: 'Password', autocomplete: 'off' }), err = h('div', { class: 'lock-err' });
-  const go = async () => { if (await sha256(pw.value) === LOCK_HASH) { localStorage.setItem('hubAdmin', '1'); location.reload(); } else { err.textContent = 'Incorrect password.'; pw.value = ''; pw.focus(); } };
-  pw.addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
-  $('#home').replaceChildren(h('div', { class: 'lock' }, h('div', { class: 'logo big' }, 'Xan', h('b', {}, 'ology')), h('p', {}, 'Private studio — enter the password.'), pw, err, h('button', { class: 'btn pri', onclick: go }, 'Unlock')));
-  setTimeout(() => pw.focus(), 30);
-}
 // ---- Home screen (shown first; picking something starts the studio) ----
-if (localStorage.getItem('hubAdmin') !== '1') showLock();
-else {
+{
   let last = null; try { const lp = JSON.parse(localStorage.getItem(PKEY)); if (lp?.v === 2) last = lp.name && lp.name !== 'Untitled' ? lp.name : ''; } catch { /* */ }
   renderHome($('#home'), {
     lastName: last, status: h('div', { id: 'bootMsg' }, ''),
